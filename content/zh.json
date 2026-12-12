@@ -1,0 +1,534 @@
+{
+  "meta": {
+    "title": "Anis Ochilov · AI 工程师（大阪）",
+    "description": "大阪的 AI 工程师。我主导一家贸易公司的生产系统：一个 PostgreSQL 数据库、一套 ERP、围绕它的机器人，以及其中的 AI。按部件逐一图解，数字均从代码实测。"
+  },
+  "nav": {
+    "system": "系统",
+    "how": "工作原理",
+    "specs": "规格",
+    "projects": "项目",
+    "about": "关于",
+    "contact": "联系",
+    "sections": "栏目",
+    "skip": "跳到正文",
+    "lang": "语言"
+  },
+  "labels": {
+    "email": "邮箱",
+    "copy": "复制邮箱",
+    "copied": "已复制",
+    "tests": "个测试",
+    "lines": "行",
+    "linesCol": "行数",
+    "commits": "次提交",
+    "commitsCol": "提交次数",
+    "table": "查看数据表",
+    "repo": "仓库",
+    "uses": "涉及部件",
+    "openRepo": "在 GitHub 上查看"
+  },
+  "cover": {
+    "role": "AI 工程师 · 大阪",
+    "claim": "我设计并运行一家贸易公司赖以运转的系统：一个数据库、一套 ERP、围绕它的机器人，以及其中的 AI。",
+    "status": "正在寻找日本的全职 AI 工程师职位。可在日本合法工作，无需签证担保。",
+    "email": "发邮件给我",
+    "photoAlt": "身穿炭灰色西装的 Anis Ochilov",
+    "photoCaption": "Anis Ochilov，图中系统的首席工程师"
+  },
+  "system": {
+    "heading": "各部件名称",
+    "hint": "选择一个部件，查看它的作用和连接关系。",
+    "drawingTitle": "把公司的系统画成一件产品",
+    "drawingDesc": "三层分解图。上层：员工使用的网页应用、手机应用和 Telegram 机器人。中层：ERP 服务器、AI 助手、需求引擎、邮件录入机器人和定价工具。下层：公司自有服务器上的 PostgreSQL 数据库。所有部件都连接到同一个数据库。",
+    "layers": {
+      "people": "供人使用",
+      "services": "服务",
+      "base": "服务器与数据"
+    },
+    "fields": {
+      "does": "作用",
+      "stack": "技术",
+      "size": "规模"
+    },
+    "note": "公司代码不公开。数字于 2026 年 12 月 12 日从其 9 个仓库实测。我主导工程开发，另有一名开发者参与。",
+    "parts": {
+      "db": {
+        "name": "PostgreSQL 数据库",
+        "does": "全公司共用一个数据库：订单、库存、单据、供应商价格历史、采购计划和销售历史。其他所有部件都在这里读写。",
+        "stack": "PostgreSQL · 表结构由版本化的 SQL 迁移管理",
+        "size": "{migrations} 个迁移 · {sqlLines} 行 SQL"
+      },
+      "api": {
+        "name": "ERP 服务器",
+        "does": "业务逻辑所在：从采购到总账共 {modules} 个模块，用参数化的原生 SQL 编写。登录、角色和 {jobs} 个定时任务也在这里运行。",
+        "stack": "Fastify · TypeScript · argon2id 登录 · 在服务器端校验的 {capabilities} 项权限",
+        "size": "{lines} 行 · {modules} 个模块"
+      },
+      "web": {
+        "name": "ERP 网页应用",
+        "does": "员工每天工作的地方：采购、销售、仓库、物流、单据和财务。对没有权限的角色，成本和毛利字段会在服务器端被移除。",
+        "stack": "React · Vite · TypeScript · Tailwind",
+        "size": "{lines} 行"
+      },
+      "phone": {
+        "name": "仓库手机应用",
+        "does": "同一系统的手机界面：同一个数据库、同样的账号和权限。用卡片代替表格，带条码扫描，并有自己的服务器。",
+        "stack": "React · TypeScript · 可安装的网页应用（PWA） · ZXing 条码扫描",
+        "size": "{lines} 行"
+      },
+      "mail": {
+        "name": "邮件录入机器人",
+        "does": "读取供应商发来的邮件。按每家供应商自己的规则读取 {suppliers} 家供应商的价格表，写入价格历史；发票和形式发票分拣到 ERP 收件箱。只有规则读不出来时才询问语言模型，且数字会先被遮盖。",
+        "stack": "Python · IMAP · Gemini 作为最后手段",
+        "size": "{lines} 行，另有 {rules} 行供应商规则"
+      },
+      "tg": {
+        "name": "Telegram 机器人",
+        "does": "员工在 Telegram 里查询供应商价格、上传价格表和发票，并接收采购订单提醒。",
+        "stack": "Python · Telegram Bot API",
+        "size": "{lines} 行"
+      },
+      "demand": {
+        "name": "需求引擎",
+        "does": "根据公司自己的销售和库存，计算每个产品的销售速度、ABC/XYZ 分类和补货时机。2026 年 8 月从独立的 Python 任务迁入 ERP 服务器。",
+        "stack": "TypeScript · 运行在 ERP 服务器内",
+        "size": "每 {every} 分钟运行一次"
+      },
+      "ai": {
+        "name": "AI 助手",
+        "does": "通过 ERP 工具从实时数据库回答员工的问题，从不自己写 SQL。只读，仅限管理员，对工具调用次数以及每次请求和每天的 token 数都设有上限。",
+        "stack": "Claude（Messages API，工具调用） · 文档用 Gemini，设每日上限",
+        "size": "运行在 ERP 服务器内"
+      },
+      "tools": {
+        "name": "定价与毛利工具",
+        "does": "毛利与库龄分析、按客户定制的特价方案、竞品价格分析，以及每 {every} 分钟复制一次已售商品的销售同步。",
+        "stack": "Python · Streamlit · SQL",
+        "size": "{repos} 个仓库，共 {lines} 行"
+      },
+      "server": {
+        "name": "自有服务器",
+        "does": "以上所有部件都运行在一台租用的服务器上：{containers} 个容器、通过 Caddy 提供 HTTPS、{timers} 个定时器、每晚备份（物理副本、转储和异地副本），以及自托管的 CI 运行器。2026 年 10 月至 11 月从云托管迁移过来。",
+        "stack": "Docker Compose · Caddy · systemd 定时器 · pgBackRest · GitHub Actions 运行器",
+        "size": "{lines} 行脚本和配置"
+      }
+    }
+  },
+  "how": {
+    "heading": "工作原理",
+    "intro": "一份供应商价格表如何经过上面的部件，变成一张订单。",
+    "steps": [
+      {
+        "name": "供应商发来价格表",
+        "text": "37 家供应商通过邮件发送价格表，每家的格式、单位和币种都不一样。"
+      },
+      {
+        "name": "录入机器人读取",
+        "text": "它识别供应商，按该供应商的规则对应各列，把每个价格写入价格历史。没有人需要重新录入一行。"
+      },
+      {
+        "name": "ERP 算出该买什么",
+        "text": "需求引擎补充每个产品的销售速度和断货时间。采购看板把这些与每家供应商的最新价格并排显示。"
+      },
+      {
+        "name": "采购员做决定",
+        "text": "采购员查看看板，需要查数据库时就问 AI 助手，然后下单。没有权限的角色永远拿不到成本和毛利。"
+      },
+      {
+        "name": "通知相关的人",
+        "text": "Telegram 机器人发送采购订单提醒，仓库用手机应用扫描入库。"
+      }
+    ]
+  },
+  "specs": {
+    "heading": "规格",
+    "intro": "2026 年 12 月 12 日从各仓库实测。行数为非空代码行，测试单独统计。",
+    "rows": [
+      {
+        "k": "数据库",
+        "v": "PostgreSQL · {migrations} 个迁移 · {sqlLines} 行 SQL"
+      },
+      {
+        "k": "ERP 服务器",
+        "v": "Fastify · TypeScript · {modules} 个模块 · {jobs} 个定时任务"
+      },
+      {
+        "k": "访问控制",
+        "v": "argon2id 登录 · 服务器端校验 {capabilities} 项权限 · 按角色移除字段"
+      },
+      {
+        "k": "AI",
+        "v": "带 ERP 工具的 Claude，只读 · 文档用 Gemini · 每日上限"
+      },
+      {
+        "k": "托管",
+        "v": "自有服务器 · {containers} 个容器 · {timers} 个定时器 · 自托管 CI"
+      },
+      {
+        "k": "测试",
+        "v": "{testFiles} 个测试文件 · {testLines} 行"
+      },
+      {
+        "k": "代码",
+        "v": "{repos} 个仓库共 {code} 行 · ERP 提交 {commits} 次"
+      }
+    ],
+    "charts": {
+      "growth": {
+        "title": "五个月内，数据库迁移增至 360 个",
+        "sub": "ERP 仓库中的迁移数量，按添加日期",
+        "y": "迁移",
+        "month": "月份",
+        "added": "新增",
+        "total": "累计"
+      },
+      "lines": {
+        "title": "大部分代码就是 ERP 本身",
+        "sub": "各部件的非空代码行",
+        "erp": "ERP",
+        "around": "周边的应用、机器人和工具",
+        "part": "部件",
+        "names": {
+          "api": "ERP 服务器",
+          "web": "ERP 网页应用",
+          "tests": "ERP 测试",
+          "phone": "手机应用",
+          "sql": "ERP SQL 迁移",
+          "mail": "邮件录入机器人",
+          "shared": "共享约定（角色、字段）",
+          "tg": "Telegram 机器人",
+          "prices": "竞品价格分析",
+          "infra": "服务器与部署",
+          "offers": "特价方案",
+          "margin": "毛利分析",
+          "sales": "销售同步"
+        }
+      },
+      "modules": {
+        "title": "67 个模块，按业务领域分组",
+        "sub": "按 ERP 服务器的模块名称，由我分组",
+        "area": "领域",
+        "names": {
+          "platform": "平台：登录、角色、设置、提醒",
+          "warehouse": "仓库与物流",
+          "documents": "单据与财务",
+          "purchasing": "采购",
+          "pricing": "定价与毛利",
+          "catalog": "商品目录与数据质量",
+          "sales": "销售与 CRM",
+          "ai": "AI"
+        },
+        "count": "模块数"
+      },
+      "jobs": {
+        "title": "39 个任务自动运行，无需任何人按按钮",
+        "sub": "ERP 服务器中的定时任务，按运行频率",
+        "cadence": "频率",
+        "names": {
+          "minutes": "每 2 到 5 分钟",
+          "tens": "每 10 到 20 分钟",
+          "hours": "每小时到每 6 小时",
+          "daily": "每天一次",
+          "weekly": "每周一次",
+          "onData": "新数据到达时"
+        },
+        "count": "任务数"
+      },
+      "timeline": {
+        "title": "从 2026 年 2 月起，一个部件一个部件地搭建",
+        "sub": "各部件从首次到最近一次提交，附提交次数",
+        "cutover": "旧云端 ERP 停用",
+        "part": "部件",
+        "from": "首次提交",
+        "to": "最近提交",
+        "names": {
+          "tg": "Telegram 机器人",
+          "prices": "竞品价格分析",
+          "offers": "特价方案",
+          "margin": "毛利分析",
+          "sales": "销售同步",
+          "mail": "邮件录入机器人",
+          "erp": "ERP（服务器、网页应用、数据库）",
+          "phone": "手机应用",
+          "server": "自有服务器"
+        }
+      }
+    }
+  },
+  "safety": {
+    "heading": "安全注意事项",
+    "intro": "由代码强制执行的四条规则，再忙的时候也同样有效。",
+    "rules": [
+      {
+        "name": "要么准确，要么不答",
+        "text": "助手找不到答案时会直说，绝不猜测价格或库存。"
+      },
+      {
+        "name": "调用前就知道成本",
+        "text": "每一次付费 AI 请求都先对照单次和每日预算进行检查。"
+      },
+      {
+        "name": "数据只给有权限的人",
+        "text": "成本、毛利和供应商数据在离开服务器之前就被删除。"
+      },
+      {
+        "name": "由人按下发送",
+        "text": "草稿自动生成。凡是发给客户或供应商的内容，都要等人确认。"
+      }
+    ]
+  },
+  "projects": {
+    "heading": "七个公开项目",
+    "intro": "把上面系统里的思路，重新做成小型的公开版本。每个都有测试，一个晚上就能读完。",
+    "dataTests": "+ {n} 个数据测试",
+    "repos": {
+      "universal-erp": {
+        "title": "在浏览器里运行的 ERP",
+        "flow": [
+          "供应商发票",
+          "匹配与核对",
+          "复式记账过账"
+        ],
+        "text": "完全在浏览器中运行的 ERP：带字段屏蔽的角色权限、供应商发票匹配、复式记账过账。"
+      },
+      "sql-agent": {
+        "title": "用日常语言查询数据库",
+        "flow": [
+          "问题",
+          "经过校验的查询规格",
+          "一条只读 SELECT"
+        ],
+        "text": "基于 PostgreSQL 的 LLM 智能体，生成经过校验的查询规格，从不写 SQL。带成本预算和提示注入测试。"
+      },
+      "rbac-field-masking": {
+        "title": "每个角色只看到自己的字段",
+        "flow": [
+          "API 请求",
+          "权限检查",
+          "去掉隐藏字段的响应"
+        ],
+        "text": "面向 Fastify API 的基于能力的访问控制。被屏蔽的字段永远不会出现在响应体中。"
+      },
+      "elt-warehouse": {
+        "title": "可追溯数据血缘的小型数据仓库",
+        "flow": [
+          "数据源",
+          "暂存与检查",
+          "数据集市"
+        ],
+        "text": "dbt 风格的数据仓库：通过 ref() 追踪血缘、强制分层、增量合并，另有 68 项数据质量测试。"
+      },
+      "agent-evals": {
+        "title": "AI 是变好了，还是只是变了？",
+        "flow": [
+          "新旧两个版本",
+          "逐个用例把关",
+          "发布或拦截"
+        ],
+        "text": "LLM 系统评估框架：回归把关、不稳定用例检测，并把成本和延迟作为断言来评判。"
+      },
+      "invoice-jp": {
+        "title": "日本发票规则校验",
+        "flow": [
+          "T + 13 位数字",
+          "校验位与规则",
+          "有效或需复核"
+        ],
+        "text": "日本合格发票制度（インボイス制度）和电子账簿保存法（電子帳簿保存法）的校验工具。"
+      },
+      "aoiro": {
+        "title": "面向日本自由职业者的记账",
+        "flow": [
+          "银行流水",
+          "复式账簿",
+          "蓝色申报数据"
+        ],
+        "text": "面向日本自由职业者的离线记账应用：复式账簿和蓝色申报的数字。"
+      }
+    },
+    "othersHeading": "其他项目",
+    "others": [
+      {
+        "name": "企业主 AI 助手",
+        "text": "为企业主打造的 Telegram 助手：读取文件，在本地去除个人信息，起草回复和帖子。不点按就不会发送任何内容。TypeScript，约 10,500 行。"
+      },
+      {
+        "name": "电商平台自动化",
+        "text": "从队列中自动提交 Wildberries 仓库间调拨申请的调度程序，带完整日志。"
+      },
+      {
+        "name": "Torque",
+        "text": "一次性检查 Windows Update、Microsoft Update 目录和 NVIDIA 的 Windows 驱动更新工具。"
+      },
+      {
+        "name": "Nihongo",
+        "text": "手机离线日语学习应用，从假名到 JLPT N1 和商务敬语。"
+      },
+      {
+        "name": "客户网站",
+        "text": "为职业教育和活动领域的客户制作网站，从落地页到预约和日程页面。"
+      }
+    ]
+  },
+  "about": {
+    "heading": "关于我",
+    "approachHeading": "我如何接手一个新流程",
+    "paras": [
+      "我是 Anis Ochilov，常驻大阪的系统工程师。我从 amoCRM 的集成部门起步，之后转做采购——用中文直接与中国厂商对接，采购医疗设备——现在在阿联酋一家香水贸易公司负责运营，同时主导公司 ERP 和 AI 工具的开发。",
+      "我既做过手工录入价格表的人，也做过把它自动化的人，所以知道流程中哪些部分可以安全地自动化，哪些需要人来判断。"
+    ],
+    "jobsHeading": "工作经历",
+    "jobs": [
+      {
+        "when": "2026.02 – 至今",
+        "title": "Manager of Operations",
+        "org": "Estremo General Trading LLC（阿联酋）· 远程"
+      },
+      {
+        "when": "2025.05 – 2026.02",
+        "title": "采购专员",
+        "org": "Pharmlab Group（莫斯科）"
+      },
+      {
+        "when": "2023.12 – 2025.01",
+        "title": "集成专员",
+        "org": "amoCRM 集成部门"
+      },
+      {
+        "when": "2023 起",
+        "title": "自由职业网页开发",
+        "org": "兼职，客户来自教育和活动领域"
+      }
+    ],
+    "langsHeading": "语言",
+    "langs": [
+      "English：流利",
+      "Русский：母语",
+      "中文：HSK 6 级",
+      "日本語：学习中"
+    ],
+    "eduHeading": "教育",
+    "edu": [
+      "IT-Hub College：毕业",
+      "上海外国语大学：曾在上海就读，受新冠疫情影响未取得学位"
+    ],
+    "approach": [
+      {
+        "name": "了解",
+        "text": "坐在做这项工作的人旁边，阅读数据，判断哪些值得自动化，哪些不值得。"
+      },
+      {
+        "name": "试点",
+        "text": "先小规模做一个流程，并与原来的做法对比测量。"
+      },
+      {
+        "name": "构建",
+        "text": "完整的系统，带测试、访问规则和团队能够维护的文档。"
+      },
+      {
+        "name": "运行",
+        "text": "监控、修复，然后进入下一个流程。"
+      }
+    ],
+    "role": "我负责主导开发，另有一名开发者参与。"
+  },
+  "skills": {
+    "heading": "我能为团队带来什么",
+    "intro": "大多数 AI 项目卡在 AI 与企业真实数据、真实流程相遇的地方。我做的就是这一部分。",
+    "proofLabel": "依据",
+    "noProof": "目前还没有公开依据。我的第一个广告活动会放在这里。",
+    "items": [
+      {
+        "name": "基于企业数据的 AI 助手",
+        "text": "根据生产数据库或文件回答问题的助手。只读，有硬性成本上限，在交给员工之前经过测试。",
+        "proof": "sql-agent、agent-evals、Estremo 助手"
+      },
+      {
+        "name": "自动化管道",
+        "text": "把每周都要人工重新录入的工作（价格表、发票、订单、报表）搬进管道，只标出它处理不了的部分。",
+        "proof": "37 家供应商价格表接入、elt-warehouse"
+      },
+      {
+        "name": "ERP 与内部系统",
+        "text": "当表格已经撑不住时，围绕采购、仓库、销售和财务构建的系统。",
+        "proof": "67 个模块的 ERP、universal-erp"
+      },
+      {
+        "name": "CRM 与系统集成",
+        "text": "连接 amoCRM、MoySklad、1C、Telegram、REST API 和电商平台，让数据只录入一次。",
+        "proof": "amoCRM 集成部门，Estremo 的 MoySklad 与 1C 集成"
+      },
+      {
+        "name": "数据分析",
+        "text": "用 SQL 和 Python 做价格、毛利和供应商分析，整理成管理者可以据此行动的形式。",
+        "proof": "elt-warehouse、在 Pharmlab 的采购分析"
+      },
+      {
+        "name": "Meta 广告与 AI 创意",
+        "text": "使用 AI 生成的创意变体和服务器端转化跟踪的 Advantage+ 广告活动。",
+        "proof": ""
+      }
+    ]
+  },
+  "next": {
+    "heading": "下一步：2027",
+    "intro": "我正在深入的五个方向，每一个都从已经交付的工作出发。空白栏是有意留空的：工作完成后才会填上。",
+    "baseLabel": "基础",
+    "pending": "尚未完成",
+    "items": [
+      {
+        "name": "日文单据 AI",
+        "text": "读取发票、送货单和收据，按インボイス制度规则校验，并传给会计软件。",
+        "base": "invoice-jp、发票处理程序",
+        "when": "2027 年 1–2 月"
+      },
+      {
+        "name": "智能体可靠性",
+        "text": "评估套件、防护规则和 MCP 连接器，在模型和提示变化时保持智能体正确。",
+        "base": "agent-evals、sql-agent",
+        "when": "2027 年 3–4 月"
+      },
+      {
+        "name": "AI 效果营销",
+        "text": "结合 AI 创意、服务器端转化跟踪和诚实度量的 Meta Advantage+。",
+        "base": "使用 AI 图片的内容管道",
+        "when": "2027 年 5–6 月"
+      },
+      {
+        "name": "私有化 AI",
+        "text": "运行在企业自有服务器上的模型，文件不出公司，并遵循与其他系统相同的访问规则。",
+        "base": "字段屏蔽、只读助手",
+        "when": "2027 年 7–8 月"
+      },
+      {
+        "name": "日本企业的 AI 治理",
+        "text": "依据日本《AI 推进法》和《AI 事业者指南》，制定中型企业能实际执行的政策、风险台账和控制措施。",
+        "base": "生产环境中的访问规则和成本上限",
+        "when": "2027 年 9–10 月"
+      }
+    ],
+    "certsHeading": "证书（尚未取得）",
+    "certs": [
+      {
+        "name": "JDLA G検定（通才检定）",
+        "when": "计划 2027 年第一季度"
+      },
+      {
+        "name": "Meta Certified Media Buying Professional",
+        "when": "计划 2027 年第二季度"
+      },
+      {
+        "name": "IAPP AIGP（AI Governance Professional）",
+        "when": "计划 2027 年第四季度"
+      }
+    ]
+  },
+  "contact": {
+    "heading": "正在招聘 AI、数据或系统集成方面的人才？",
+    "text": "请发邮件告诉我职位情况。中文、英文、俄文或日文均可。",
+    "where": "日本大阪 · JST（UTC+9）",
+    "resume": "简历和職務経歴書可应要求提供。"
+  },
+  "footer": "© 2026 Anis Ochilov。不使用跟踪和 Cookie。"
+}

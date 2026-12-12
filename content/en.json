@@ -1,0 +1,534 @@
+{
+  "meta": {
+    "title": "Anis Ochilov · AI engineer, Osaka",
+    "description": "AI engineer in Osaka. I lead a trading company's production system: one PostgreSQL database, an ERP, the bots around it and the AI inside it. Drawn part by part, with figures measured from the code."
+  },
+  "nav": {
+    "system": "The system",
+    "how": "How it works",
+    "specs": "Specifications",
+    "projects": "Projects",
+    "about": "About",
+    "contact": "Contact",
+    "sections": "Sections",
+    "skip": "Skip to content",
+    "lang": "Language"
+  },
+  "labels": {
+    "email": "Email",
+    "copy": "Copy address",
+    "copied": "Copied",
+    "tests": "test|tests",
+    "lines": "line|lines",
+    "linesCol": "Lines",
+    "commits": "commit|commits",
+    "commitsCol": "Commits",
+    "table": "Show the numbers",
+    "repo": "Repository",
+    "uses": "Parts",
+    "openRepo": "Open on GitHub"
+  },
+  "cover": {
+    "role": "AI engineer · Osaka",
+    "claim": "I design and run the system a trading company works on: one database, an ERP, the bots around it and the AI inside it.",
+    "status": "Looking for a full-time AI engineering role in Japan. Authorized to work in Japan, no sponsorship needed.",
+    "email": "Email me",
+    "photoAlt": "Anis Ochilov in a charcoal suit",
+    "photoCaption": "Anis Ochilov, lead engineer of the system drawn here"
+  },
+  "system": {
+    "heading": "Names of parts",
+    "hint": "Select a part to see what it does and what it connects to.",
+    "drawingTitle": "The company's system drawn as one product",
+    "drawingDesc": "An exploded drawing in three layers. Top: the web app, the phone app and the Telegram bot that people use. Middle: the ERP server, the AI assistant, the demand engine, the email intake bot and the pricing tools. Bottom: the PostgreSQL database on the company's own server. Every part connects to the one database.",
+    "layers": {
+      "people": "Used by people",
+      "services": "Services",
+      "base": "Server and data"
+    },
+    "fields": {
+      "does": "What it does",
+      "stack": "Built with",
+      "size": "Size"
+    },
+    "note": "The company's code is private. Figures measured from its 9 repositories on 12 December 2026. I lead the engineering; one other developer contributes.",
+    "parts": {
+      "db": {
+        "name": "PostgreSQL database",
+        "does": "One database for the whole company: orders, stock, documents, supplier price history, purchasing plans and sales history. Every other part reads and writes here.",
+        "stack": "PostgreSQL · schema kept in versioned SQL migrations",
+        "size": "{migrations} migrations · {sqlLines} lines of SQL"
+      },
+      "api": {
+        "name": "ERP server",
+        "does": "The business logic: {modules} modules from purchasing to the ledger, in raw parameterised SQL. Sign-in, roles and {jobs} scheduled jobs run here.",
+        "stack": "Fastify · TypeScript · argon2id sign-in · {capabilities} capabilities checked on the server",
+        "size": "{lines} lines · {modules} modules"
+      },
+      "web": {
+        "name": "ERP web app",
+        "does": "Where the staff work every day: purchasing, sales, warehouse, logistics, documents and finance. Cost and margin fields are removed by the server for roles without the right.",
+        "stack": "React · Vite · TypeScript · Tailwind",
+        "size": "{lines} lines"
+      },
+      "phone": {
+        "name": "Warehouse phone app",
+        "does": "A separate phone interface to the same system: same database, same accounts, same rights. Cards instead of tables, a barcode scanner, and its own server.",
+        "stack": "React · TypeScript · installable web app (PWA) · ZXing barcode scanning",
+        "size": "{lines} lines"
+      },
+      "mail": {
+        "name": "Email intake bot",
+        "does": "Reads supplier mailboxes. Price lists from {suppliers} suppliers are read with each supplier's own rules and written into the price history; invoices and pro formas are sorted into the ERP inbox. A language model is asked only when the rules fail, with the numbers masked.",
+        "stack": "Python · IMAP · Gemini as the last resort",
+        "size": "{lines} lines, plus {rules} lines of per-supplier rules"
+      },
+      "tg": {
+        "name": "Telegram bot",
+        "does": "Staff search supplier prices, upload price lists and invoices, and get purchase-order alerts in Telegram.",
+        "stack": "Python · Telegram Bot API",
+        "size": "{lines} lines"
+      },
+      "demand": {
+        "name": "Demand engine",
+        "does": "Works out how fast each product sells, its ABC/XYZ class and when to reorder, from the company's own sales and stock. Moved from a separate Python job into the ERP server in August 2026.",
+        "stack": "TypeScript · inside the ERP server",
+        "size": "Runs every {every} minutes"
+      },
+      "ai": {
+        "name": "AI assistant",
+        "does": "Answers staff questions from the live database through ERP tools, never by writing SQL. Read-only, for admins, with limits on tool calls and on tokens per request and per day.",
+        "stack": "Claude (Messages API, tool use) · Gemini for documents, with a daily cap",
+        "size": "Inside the ERP server"
+      },
+      "tools": {
+        "name": "Pricing and margin tools",
+        "does": "Margin and stock-age analysis, per-client special offers, competitor price analysis, and a sales sync that copies items sold every {every} minutes.",
+        "stack": "Python · Streamlit · SQL",
+        "size": "{lines} lines in {repos} repositories"
+      },
+      "server": {
+        "name": "Own server",
+        "does": "Everything above runs on one rented server: {containers} containers, HTTPS through Caddy, {timers} scheduled timers, nightly backups (a physical copy, a dump and an off-site copy) and a self-hosted CI runner. Moved from cloud hosting in October and November 2026.",
+        "stack": "Docker Compose · Caddy · systemd timers · pgBackRest · GitHub Actions runner",
+        "size": "{lines} lines of scripts and config"
+      }
+    }
+  },
+  "how": {
+    "heading": "How it works",
+    "intro": "How one supplier's price list becomes an order, through the parts above.",
+    "steps": [
+      {
+        "name": "A supplier emails a price list",
+        "text": "Thirty-seven suppliers send price lists by email, each in its own layout, units and currency."
+      },
+      {
+        "name": "The intake bot reads it",
+        "text": "It recognises the supplier, maps the columns with that supplier's rules and writes every price into the price history. Nobody re-types a row."
+      },
+      {
+        "name": "The ERP works out what to buy",
+        "text": "The demand engine adds how fast each product sells and when it runs out. The purchasing board puts that next to every supplier's latest price."
+      },
+      {
+        "name": "A buyer decides",
+        "text": "The buyer checks the board, asks the AI assistant when a question needs the database, and places the order. Roles without the right never receive cost or margin."
+      },
+      {
+        "name": "Everyone hears about it",
+        "text": "The Telegram bot sends the purchase-order alert, and the warehouse scans the goods in with the phone app."
+      }
+    ]
+  },
+  "specs": {
+    "heading": "Specifications",
+    "intro": "Measured from the repositories on 12 December 2026. Lines are non-blank lines of code; tests are counted separately.",
+    "rows": [
+      {
+        "k": "Database",
+        "v": "PostgreSQL · {migrations} migrations · {sqlLines} lines of SQL"
+      },
+      {
+        "k": "ERP server",
+        "v": "Fastify · TypeScript · {modules} modules · {jobs} scheduled jobs"
+      },
+      {
+        "k": "Access control",
+        "v": "argon2id sign-in · {capabilities} capabilities checked on the server · fields removed by role"
+      },
+      {
+        "k": "AI",
+        "v": "Claude with ERP tools, read-only · Gemini for documents · daily caps"
+      },
+      {
+        "k": "Hosting",
+        "v": "Own server · {containers} containers · {timers} timers · self-hosted CI"
+      },
+      {
+        "k": "Tests",
+        "v": "{testFiles} test files · {testLines} lines"
+      },
+      {
+        "k": "Code",
+        "v": "{code} lines in {repos} repositories · {commits} commits to the ERP"
+      }
+    ],
+    "charts": {
+      "growth": {
+        "title": "The database grew to 360 migrations in five months",
+        "sub": "Migrations in the ERP repository, by the day each was added",
+        "y": "migrations",
+        "month": "Month",
+        "added": "Added",
+        "total": "Total so far"
+      },
+      "lines": {
+        "title": "Most of the code is the ERP itself",
+        "sub": "Non-blank lines by part",
+        "erp": "ERP",
+        "around": "Apps, bots and tools around it",
+        "part": "Part",
+        "names": {
+          "api": "ERP server",
+          "web": "ERP web app",
+          "tests": "ERP tests",
+          "phone": "Phone app",
+          "sql": "ERP SQL migrations",
+          "mail": "Email intake bot",
+          "shared": "Shared contract (roles, fields)",
+          "tg": "Telegram bot",
+          "prices": "Competitor price analysis",
+          "infra": "Server and deploy",
+          "offers": "Special offers",
+          "margin": "Margin analysis",
+          "sales": "Sales sync"
+        }
+      },
+      "modules": {
+        "title": "67 modules, grouped by business area",
+        "sub": "My grouping of the ERP server's module names",
+        "area": "Area",
+        "names": {
+          "platform": "Platform: sign-in, roles, settings, alerts",
+          "warehouse": "Warehouse and logistics",
+          "documents": "Documents and finance",
+          "purchasing": "Purchasing",
+          "pricing": "Pricing and margin",
+          "catalog": "Catalogue and data quality",
+          "sales": "Sales and CRM",
+          "ai": "AI"
+        },
+        "count": "Modules"
+      },
+      "jobs": {
+        "title": "39 jobs run without anyone pressing a button",
+        "sub": "Scheduled jobs in the ERP server, by how often they run",
+        "cadence": "How often",
+        "names": {
+          "minutes": "Every 2 to 5 minutes",
+          "tens": "Every 10 to 20 minutes",
+          "hours": "Hourly to every 6 hours",
+          "daily": "Once a day",
+          "weekly": "Once a week",
+          "onData": "When new data arrives"
+        },
+        "count": "Jobs"
+      },
+      "timeline": {
+        "title": "Built one part at a time, from February 2026",
+        "sub": "First to latest commit of each part, with its commit count",
+        "cutover": "Old cloud ERP switched off",
+        "part": "Part",
+        "from": "First commit",
+        "to": "Latest commit",
+        "names": {
+          "tg": "Telegram bot",
+          "prices": "Competitor price analysis",
+          "offers": "Special offers",
+          "margin": "Margin analysis",
+          "sales": "Sales sync",
+          "mail": "Email intake bot",
+          "erp": "ERP (server, web app, database)",
+          "phone": "Phone app",
+          "server": "Own server"
+        }
+      }
+    }
+  },
+  "safety": {
+    "heading": "Safety rules",
+    "intro": "Four rules the code enforces, so they hold on a busy day too.",
+    "rules": [
+      {
+        "name": "The right number, or none",
+        "text": "If the assistant can't find the answer, it says so. It never guesses a price or a stock level."
+      },
+      {
+        "name": "Cost known before the call",
+        "text": "Every paid AI request is checked against a per-request and per-day budget first."
+      },
+      {
+        "name": "Data only for those allowed",
+        "text": "Cost, margin and supplier data are removed before they leave the server."
+      },
+      {
+        "name": "A person presses send",
+        "text": "Drafts are automatic. Anything that reaches a customer or supplier waits for a human."
+      }
+    ]
+  },
+  "projects": {
+    "heading": "Seven public projects",
+    "intro": "The ideas from the system above, rebuilt small and public. Each one is tested and readable in an evening.",
+    "dataTests": "+ {n} data tests",
+    "repos": {
+      "universal-erp": {
+        "title": "An ERP that runs in the browser",
+        "flow": [
+          "Supplier invoice",
+          "Match and check",
+          "Double-entry posting"
+        ],
+        "text": "ERP that runs entirely in the browser: role-based access with field masking, supplier-invoice matching, double-entry posting."
+      },
+      "sql-agent": {
+        "title": "Ask a database in plain words",
+        "flow": [
+          "Question",
+          "Checked query spec",
+          "One read-only SELECT"
+        ],
+        "text": "LLM agent over PostgreSQL that composes a validated query spec and never writes SQL. Cost budgets and prompt-injection tests."
+      },
+      "rbac-field-masking": {
+        "title": "Each role sees only its fields",
+        "flow": [
+          "API request",
+          "Capability check",
+          "Response without hidden keys"
+        ],
+        "text": "Capability-based access for a Fastify API. Masked fields never reach the response body."
+      },
+      "elt-warehouse": {
+        "title": "A small data warehouse with lineage",
+        "flow": [
+          "Sources",
+          "Staging and checks",
+          "Marts"
+        ],
+        "text": "dbt-style warehouse: lineage from ref(), enforced layers, incremental merge, plus 68 data-quality tests."
+      },
+      "agent-evals": {
+        "title": "Did the AI get better, or just different?",
+        "flow": [
+          "Old and new version",
+          "Per-case gate",
+          "Ship or block"
+        ],
+        "text": "Evaluation harness for LLM systems: regression gate, flake detection, cost and latency graded as assertions."
+      },
+      "invoice-jp": {
+        "title": "Japanese invoice rules, checked",
+        "flow": [
+          "T + 13 digits",
+          "Check digit and rules",
+          "Valid or flagged"
+        ],
+        "text": "Validator for Japan's qualified-invoice rules (インボイス制度) and e-bookkeeping storage checks (電子帳簿保存法)."
+      },
+      "aoiro": {
+        "title": "Bookkeeping for freelancers in Japan",
+        "flow": [
+          "Bank transactions",
+          "Double-entry books",
+          "Blue-return figures"
+        ],
+        "text": "Offline bookkeeping app for freelancers in Japan: double-entry books and blue-return tax figures."
+      }
+    },
+    "othersHeading": "Other builds",
+    "others": [
+      {
+        "name": "Owner's AI assistant",
+        "text": "Telegram assistant for a business owner: reads documents, removes personal data locally, drafts replies and posts. Nothing is sent without a tap. TypeScript, about 10,500 lines."
+      },
+      {
+        "name": "Marketplace automation",
+        "text": "Scheduler that files Wildberries stock-transfer requests between warehouses from a queue, with full logs."
+      },
+      {
+        "name": "Torque",
+        "text": "Windows driver updater that checks Windows Update, the Microsoft Update Catalog and NVIDIA in one pass."
+      },
+      {
+        "name": "Nihongo",
+        "text": "Offline Japanese-learning app for phones, from kana to JLPT N1 and business keigo."
+      },
+      {
+        "name": "Client websites",
+        "text": "Sites for clients in professional education and events, from landing pages to booking and schedule pages."
+      }
+    ]
+  },
+  "about": {
+    "heading": "About",
+    "approachHeading": "How I take on a new process",
+    "paras": [
+      "I'm Anis Ochilov, a systems engineer based in Osaka. I started in amoCRM's integrations department, moved into procurement, sourcing medical equipment from manufacturers in China in Chinese, and now run operations at a fragrance trading company in the UAE, where I also lead the engineering of its ERP and AI tools.",
+      "I've been the person re-typing the price lists and the person automating them, so I know which parts of a process are safe to automate and which need a human."
+    ],
+    "jobsHeading": "Experience",
+    "jobs": [
+      {
+        "when": "Feb 2026 – now",
+        "title": "Manager of Operations",
+        "org": "Estremo General Trading LLC, UAE · remote"
+      },
+      {
+        "when": "May 2025 – Feb 2026",
+        "title": "Procurement Specialist",
+        "org": "Pharmlab Group, Moscow"
+      },
+      {
+        "when": "Dec 2023 – Jan 2025",
+        "title": "Integration Specialist",
+        "org": "amoCRM, integrations department"
+      },
+      {
+        "when": "From 2023",
+        "title": "Freelance web developer",
+        "org": "Part-time, clients in education and events"
+      }
+    ],
+    "langsHeading": "Languages",
+    "langs": [
+      "English: fluent",
+      "Русский: native",
+      "中文: HSK 6",
+      "日本語: learning"
+    ],
+    "eduHeading": "Education",
+    "edu": [
+      "IT-Hub College: diploma",
+      "Shanghai International Studies University: studied in Shanghai, degree not completed (COVID-19)"
+    ],
+    "approach": [
+      {
+        "name": "Learn",
+        "text": "Sit with the people doing it, read the data, find what is worth automating and what isn't."
+      },
+      {
+        "name": "Pilot",
+        "text": "One workflow, built small and measured against how it was done before."
+      },
+      {
+        "name": "Build",
+        "text": "The full system, with tests, access rules and documentation the team can maintain."
+      },
+      {
+        "name": "Run",
+        "text": "Monitoring, fixes, then the next workflow."
+      }
+    ],
+    "role": "I lead the engineering; one other developer contributes."
+  },
+  "skills": {
+    "heading": "What I bring to a team",
+    "intro": "Most AI projects stall where the AI meets a company's real data and real processes. That's the part I work on.",
+    "proofLabel": "Proof",
+    "noProof": "No public proof yet. My first campaign will go here.",
+    "items": [
+      {
+        "name": "AI assistants on company data",
+        "text": "Assistants that answer from a live database or documents. Read-only, with hard cost limits, tested before they reach staff.",
+        "proof": "sql-agent, agent-evals, the Estremo assistant"
+      },
+      {
+        "name": "Automation pipelines",
+        "text": "Work people re-type every week (price lists, invoices, orders, reports) moved into a pipeline that flags only what it can't handle.",
+        "proof": "37-supplier price intake, elt-warehouse"
+      },
+      {
+        "name": "ERP and internal systems",
+        "text": "Systems built around purchasing, warehouse, sales and finance when spreadsheets stop fitting.",
+        "proof": "67-module ERP, universal-erp"
+      },
+      {
+        "name": "CRM and system integrations",
+        "text": "amoCRM, MoySklad, 1C, Telegram, REST APIs and marketplaces, connected so data is entered once.",
+        "proof": "amoCRM integrations department, MoySklad and 1C at Estremo"
+      },
+      {
+        "name": "Data analysis",
+        "text": "Price, margin and supplier analysis in SQL and Python, shaped so a manager can act on it.",
+        "proof": "elt-warehouse, procurement analysis at Pharmlab"
+      },
+      {
+        "name": "Meta ads with AI creative",
+        "text": "Advantage+ campaigns with AI-made creative variants and server-side conversion tracking.",
+        "proof": ""
+      }
+    ]
+  },
+  "next": {
+    "heading": "Next: 2027",
+    "intro": "Five areas I'm going deeper in, each starting from work I've already shipped. The blank fields are blank on purpose: they fill in when the work is done.",
+    "baseLabel": "Builds on",
+    "pending": "Not yet",
+    "items": [
+      {
+        "name": "Japanese document AI",
+        "text": "Invoices, delivery notes and receipts read, checked against インボイス制度 rules and passed to accounting software.",
+        "base": "invoice-jp, the invoice processor",
+        "when": "Jan–Feb 2027"
+      },
+      {
+        "name": "Agent reliability",
+        "text": "Evaluation suites, guardrails and MCP connectors that keep AI agents correct as models and prompts change.",
+        "base": "agent-evals, sql-agent",
+        "when": "Mar–Apr 2027"
+      },
+      {
+        "name": "AI performance marketing",
+        "text": "Meta Advantage+ with AI-made creative, server-side conversion tracking and honest measurement.",
+        "base": "content pipelines with AI images",
+        "when": "May–Jun 2027"
+      },
+      {
+        "name": "Private AI",
+        "text": "Models on the company's own servers, so documents never leave it, under the same access rules as other systems.",
+        "base": "field masking, the read-only assistant",
+        "when": "Jul–Aug 2027"
+      },
+      {
+        "name": "AI governance for Japanese companies",
+        "text": "Japan's AI Promotion Act and the AI Guidelines for Business: policies, risk registers and controls a mid-size company can follow.",
+        "base": "access rules and cost limits in production",
+        "when": "Sep–Oct 2027"
+      }
+    ],
+    "certsHeading": "Certificates, not yet earned",
+    "certs": [
+      {
+        "name": "JDLA G検定 (Generalist)",
+        "when": "planned Q1 2027"
+      },
+      {
+        "name": "Meta Certified Media Buying Professional",
+        "when": "planned Q2 2027"
+      },
+      {
+        "name": "IAPP AIGP (AI Governance Professional)",
+        "when": "planned Q4 2027"
+      }
+    ]
+  },
+  "contact": {
+    "heading": "Hiring for AI, data or integration work?",
+    "text": "Email me about the role. Write in English, Russian, Chinese or Japanese.",
+    "where": "Osaka, Japan · JST (UTC+9)",
+    "resume": "Resume and 職務経歴書 on request."
+  },
+  "footer": "© 2026 Anis Ochilov. No tracking, no cookies."
+}
