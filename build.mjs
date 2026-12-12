@@ -405,7 +405,7 @@ function page(lang) {
         <figcaption><span class="disc disc-sm" aria-hidden="true">A</span><span>${esc(t.cover.photoCaption)}</span></figcaption>
       </figure>
       <div class="actions">
-        <a class="btn btn-red" href="mailto:${esc(c.email)}">${icon('mail')}<span>${esc(t.cover.email)}</span></a>
+        <a class="btn btn-accent" href="mailto:${esc(c.email)}">${icon('mail')}<span>${esc(t.cover.email)}</span></a>
         <button class="btn btn-line js-copy" type="button" data-copy="${esc(c.email)}" hidden>${icon('copy')}<span>${esc(t.labels.copy)}</span></button>
         <ul class="socials">
           <li><a href="${esc(c.github)}">${icon('github')}<span>GitHub</span></a></li>
@@ -613,7 +613,7 @@ ${Object.keys(LANGS).map((l) => `<link rel="alternate" hreflang="${l}" href="${a
 <meta property="og:url" content="${absUrl(lang)}">
 <meta property="og:image" content="${data.baseUrl}/assets/anis-ochilov.jpg">
 <meta property="og:locale" content="${L.og}">
-<meta name="theme-color" content="#e60012">
+<meta name="theme-color" content="#d97757">
 <link rel="icon" href="${up}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="${up}assets/fonts/sofia-sans-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${up}assets/fonts.css?v=${V.fonts}">
